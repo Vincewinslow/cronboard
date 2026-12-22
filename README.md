@@ -83,3 +83,33 @@ Do you need help getting your Telegram token and Telegram chat ID? Check out [th
 If you find the project useful, you can support the author here:
 
 [![GitHub Sponsor](https://img.shields.io/badge/Sponsor_on_GitHub-30363D?logo=github&style=for-the-badge)](https://github.com/sponsors/antoniorodr)
+
+
+## Scheduled Jobs
+
+cronboard uses Spring `@Scheduled` for background tasks.
+
+### Built-in jobs
+| Job | Schedule | Purpose |
+|-----|----------|---------|
+| `cleanupExpiredTokens` | Every hour | Delete JWTs past TTL |
+| `archiveOldAuditLogs` | Daily 02:00 | Move audit logs to cold storage |
+| `sendWeeklyDigest` | Mon 09:00 | Email weekly activity summary |
+| `refreshFeatureFlags` | Every 5 min | Pull latest flag config |
+
+### Write a custom job
+```java
+@Component
+public class CustomJob {
+
+    @Scheduled(cron = "0 */15 * * * *")  // every 15 minutes
+    public void refreshCache() {
+        log.info("Cache refresh started");
+        // ...
+        log.info("Cache refresh completed");
+    }
+}
+```
+
+### HA mode
+On multi-instance deployments, use ShedLock or Quartz to prevent double-execution.
